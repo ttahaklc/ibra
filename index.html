@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çiçekler İçerisinde En Güzeli Sensin</title>
+
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans (Türkçe destekli) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        night: '#090e0c',
+                        nightSoft: '#111916',
+                        champagne: '#e2c799',
+                        blush: '#eab0b8',
+                        ivory: '#faf6f1',
+                        leafDark: '#1c3329',
+                        leafMid: '#2e5242',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --night: #090e0c;
+            --night-soft: #111916;
+            --champagne: #e2c799;
+            --blush: #eab0b8;
+            --ivory: #faf6f1;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--night);
+            color: var(--ivory);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Lüks gece bahçesi atmosferik arka plan */
+        .garden-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 65% 55% at 50% 40%, rgba(46, 82, 66, 0.22) 0%, transparent 70%),
+                radial-gradient(circle at 18% 82%, rgba(234, 176, 184, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 82% 20%, rgba(226, 199, 153, 0.07) 0%, transparent 45%),
+                linear-gradient(165deg, #090e0c 0%, #0d1512 52%, #111916 100%);
+        }
+
+        /* Ana Etkileşimli Botanik Canvas */
+        #gardenCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            cursor: crosshair;
+        }
+
+        /* Giriş Perdesi */
+        #introCurtain {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background:
+                radial-gradient(circle at 50% 44%, rgba(30, 52, 42, 0.55) 0%, rgba(9, 14, 12, 0.96) 68%),
+                rgba(9, 14, 12, 0.94);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 1.35s ease;
+        }
+
+        #introCurtain.is-hidden {
+            opacity: 0;
+            transform: scale(1.06);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Nefes alan çiçek animasyonu */
+        @keyframes gentleFloat {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+                filter: drop-shadow(0 0 14px rgba(234, 176, 184, 0.22));
+            }
+            50% {
+                transform: translateY(-6px) scale(1.03);
+                filter: drop-shadow(0 0 24px rgba(226, 199, 153, 0.36));
+            }
+        }
+        .float-flower {
+            animation: gentleFloat 5s ease-in-out infinite;
+        }
+
+        /* Başlık gül kurusu - şampanya altını gradyanı */
+        .text-luxury-gradient {
+            background: linear-gradient(110deg, #eab0b8 0%, #f5d6c6 45%, #e2c799 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 4px 26px rgba(234, 176, 184, 0.22));
+        }
+
+        /* Kademeli açılış animasyonu */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body.entered .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        body.entered .r-delay-1 { transition-delay: 0.2s; }
+        body.entered .r-delay-2 { transition-delay: 0.45s; }
+        body.entered .r-delay-3 { transition-delay: 0.7s; }
+        body.entered .r-delay-4 { transition-delay: 0.95s; }
+        body.entered .r-delay-5 { transition-delay: 1.2s; }
+
+        /* Şık cam yüzeyi (Glassmorphism) */
+        .glass-surface {
+            background: rgba(17, 25, 22, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(226, 199, 153, 0.22);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(250, 246, 241, 0.08);
+        }
+
+        /* Altın ayırıcı çizgi parıltısı */
+        .gold-line {
+            position: relative;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(226, 199, 153, 0.55), transparent);
+            overflow: hidden;
+        }
+        .gold-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(250, 246, 241, 0.9), transparent);
+            animation: shimmer 4.6s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0% { left: -40%; }
+            100% { left: 140%; }
+        }
+
+        /* Romantik cümle geçişi */
+        .quote-text {
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+        .quote-text.is-fading {
+            opacity: 0;
+            transform: translateY(7px);
+        }
+
+        /* Minimal ses dalgası çubukları */
+        @keyframes wavePulse {
+            0%, 100% { transform: scaleY(0.28); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            transform-origin: bottom;
+            transition: transform 0.25s ease;
+        }
+        .playing .wave-1 { animation: wavePulse 0.85s ease-in-out infinite; }
+        .playing .wave-2 { animation: wavePulse 0.62s ease-in-out infinite 0.14s; }
+        .playing .wave-3 { animation: wavePulse 0.94s ease-in-out infinite 0.28s; }
+        .playing .wave-4 { animation: wavePulse 0.72s ease-in-out infinite 0.08s; }
+
+        /* Ses seviyesi kaydırıcısı */
+        input[type="range"].volume-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(226, 199, 153, 0.28);
+            outline: none;
+        }
+        input[type="range"].volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #e2c799;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(226, 199, 153, 0.55);
+        }
+
+        /* Not Modalı Animasyonu */
+        #noteModal {
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #noteModal.modal-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #noteCard {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+        }
+        #noteModal.modal-hidden #noteCard {
+            transform: translateY(18px) scale(0.96);
+            opacity: 0;
+        }
+
+        /* Bildirim (Toast) */
+        #toastBox {
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blush/30 selection:text-ivory">
+
+    <!-- Arka Plan Atmosfer -->
+    <div class="garden-backdrop" aria-hidden="true"></div>
+
+    <!-- Etkileşimli 60fps Botanik Canvas -->
+    <canvas id="gardenCanvas"></canvas>
+
+    <!-- HTML5 Yerel MP3 Oynatıcı (Aynı klasörde senden-daha-guzel.mp3 varsa otomatik algılar) -->
+    <audio id="bgAudio" loop preload="auto" src="senden-daha-guzel.mp3"></audio>
+
+    <!-- ========================================================= -->
+    <!-- 1. GİRİŞ PERDESİ (TARAYICI OTOMATİK SES POLİTİKASI İÇİN)  -->
+    <!-- ========================================================= -->
+    <div id="introCurtain" class="flex flex-col items-center justify-center px-6 text-center">
+        <div class="max-w-md w-full flex flex-col items-center">
+            <!-- İnce Zarif Botanik Çiçek İllüstrasyonu -->
+            <div class="mb-7 float-flower">
+                <svg width="104" height="104" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="60" cy="56" r="46" stroke="url(#introRing)" stroke-width="0.6" stroke-dasharray="2 5" opacity="0.55"/>
+                    <!-- Sap ve Yapraklar -->
+                    <path d="M60 72 C60 88, 59 101, 60 112" stroke="#4a7c66" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M60 92 C47 88, 42 79, 48 75 C53 72, 58 83, 60 92Z" fill="#1c3329" stroke="#4a7c66" stroke-width="0.9"/>
+                    <path d="M60 97 C73 92, 78 83, 72 79 C67 76, 62 87, 60 97Z" fill="#1c3329" stroke="#4a7c66" stroke-width="0.9"/>
+                    <!-- Gül Yaprakları -->
+                    <path d="M60 22 C43 32, 37 54, 48 68 C53 74, 67 74, 72 68 C83 54, 77 32, 60 22Z" fill="url(#introRose)" stroke="#eab0b8" stroke-width="0.9"/>
+                    <path d="M44 43 C34 51, 38 66, 52 72 C46 62, 46 51, 44 43Z" fill="rgba(234,176,184,0.28)" stroke="#eab0b8" stroke-width="0.8"/>
+                    <path d="M76 43 C86 51, 82 66, 68 72 C74 62, 74 51, 76 43Z" fill="rgba(234,176,184,0.28)" stroke="#eab0b8" stroke-width="0.8"/>
+                    <!-- İç Spiral -->
+                    <path d="M60 33 C51 39, 50 53, 58 60 C66 66, 72 54, 65 44 C61 38, 55 43, 57 49 C59 53, 64 51, 62 47" stroke="#faf6f1" stroke-width="1" stroke-linecap="round" opacity="0.88"/>
+                    <circle cx="67" cy="36" r="1.6" fill="#e2c799"/>
+                    <defs>
+                        <linearGradient id="introRose" x1="60" y1="22" x2="60" y2="74" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#eab0b8" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#6e2835" stop-opacity="0.6"/>
+                        </linearGradient>
+                        <linearGradient id="introRing" x1="14" y1="10" x2="106" y2="102" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#e2c799"/>
+                            <stop offset="100%" stop-color="#eab0b8"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <p class="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.38em] text-champagne/80 mb-4">
+                Özel Bir Davet
+            </p>
+            <h2 class="font-serif italic font-normal text-3xl sm:text-4xl text-ivory tracking-wide mb-9 leading-snug">
+                Sana Küçük Bir Bahçe Hazırladım
+            </h2>
+
+            <button id="enterGardenBtn"
+                class="group relative inline-flex items-center gap-3 px-9 py-4 rounded-full border border-champagne/60 bg-nightSoft/50 text-ivory font-sans text-xs uppercase tracking-[0.28em] transition-all duration-500 hover:border-blush hover:bg-champagne/10 hover:shadow-[0_0_38px_rgba(226,199,153,0.25)] active:scale-95">
+                <span class="w-1.5 h-1.5 rounded-full bg-blush group-hover:scale-125 transition-transform"></span>
+                <span>Bahçeye Gir</span>
+                <svg class="w-4 h-4 text-champagne transition-transform duration-500 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m13 6 6 6-6 6"></path>
+                </svg>
+            </button>
+
+            <p class="mt-6 text-[11px] text-ivory/40 tracking-wider font-light">
+                Müzik ile birlikte açılacaktır
+            </p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. MERKEZİ TİPOGRAFİ VE ROMANTİK DENEYİM                  -->
+    <!-- ========================================================= -->
+    <main class="relative z-20 min-h-screen flex flex-col items-center justify-center px-6 sm:px-10 py-20 pointer-events-none">
+        <div class="max-w-3xl w-full mx-auto text-center flex flex-col items-center">
+
+            <!-- Üst Etiket -->
+            <div class="reveal r-delay-1 inline-flex items-center gap-3 mb-6">
+                <span class="w-6 sm:w-9 h-[1px] bg-champagne/55"></span>
+                <span class="font-sans text-[10px] sm:text-xs uppercase tracking-[0.34em] text-champagne/90 font-light">
+                    Bir Bahçe Dolusu Çiçeğin Arasından
+                </span>
+                <span class="w-6 sm:w-9 h-[1px] bg-champagne/55"></span>
+            </div>
+
+            <!-- Ana Başlık -->
+            <h1 class="reveal r-delay-2 font-serif font-normal text-5xl sm:text-7xl md:text-[5.25rem] leading-[1.08] tracking-tight text-ivory drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
+                Çiçekler içerisinde
+                <span class="block italic text-luxury-gradient mt-1 sm:mt-2 pb-1">
+                    en güzeli sensin.
+                </span>
+            </h1>
+
+            <!-- Altın Süsleme Çizgisi -->
+            <div class="reveal r-delay-3 flex items-center justify-center gap-4 my-7 sm:my-8 w-full max-w-[240px]">
+                <div class="gold-line flex-1"></div>
+                <svg class="w-3.5 h-3.5 text-champagne/85 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/>
+                </svg>
+                <div class="gold-line flex-1"></div>
+            </div>
+
+            <!-- Yumuşak Geçişli Romantik Cümleler -->
+            <div class="reveal r-delay-4 min-h-[4.2rem] sm:min-h-[3.8rem] max-w-xl flex items-center justify-center px-2">
+                <p id="rotatingQuote" class="quote-text font-serif italic text-xl sm:text-2xl text-ivory/85 leading-relaxed font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+                    “Dünyanın bütün bahçeleri bir araya gelse, tek bir gülüşün kadar güzel açamaz.”
+                </p>
+            </div>
+
+            <!-- Etkileşimli İki Minimal Buton -->
+            <div class="reveal r-delay-5 mt-9 sm:mt-11 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 pointer-events-auto">
+                <button id="openNoteBtn"
+                    class="glass-surface group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full text-xs uppercase tracking-[0.22em] text-ivory hover:border-champagne/65 hover:bg-champagne/10 transition-all duration-400 active:scale-95">
+                    <svg class="w-4 h-4 text-champagne transition-transform duration-300 group-hover:-rotate-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span>Küçük Bir Not</span>
+                </button>
+
+                <button id="petalShowerBtn"
+                    class="glass-surface group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full text-xs uppercase tracking-[0.22em] text-blush hover:text-ivory hover:border-blush/65 hover:bg-blush/10 transition-all duration-400 active:scale-95">
+                    <svg class="w-4 h-4 text-blush transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a4 4 0 0 1 4 4c0 2-2 3-4 5-2-2-4-3-4-5a4 4 0 0 1 4-4z"></path>
+                        <path d="M12 21a4 4 0 0 1-4-4c0-2 2-3 4-5 2 2 4 3 4 5a4 4 0 0 1-4 4z"></path>
+                        <path d="M3 12a4 4 0 0 1 4-4c2 0 3 2 5 4-2 2-3 4-5 4a4 4 0 0 1-4-4z"></path>
+                        <path d="M21 12a4 4 0 0 1-4 4c-2 0-3-2-5-4 2-2 3-4 5-4a4 4 0 0 1 4 4z"></path>
+                    </svg>
+                    <span>Çiçek Yağmuru</span>
+                </button>
+            </div>
+
+            <!-- İnce Etkileşim İpucu -->
+            <p class="reveal r-delay-5 mt-8 font-sans text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-ivory/40">
+                Ekrana dokunarak yeni çiçekler açtırabilirsin
+            </p>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 3. SAĞ ALT MİNİMAL MÜZİK KONTROL ÇUBUĞU                   -->
+    <!-- ========================================================= -->
+    <aside id="musicBar"
+        class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 glass-surface rounded-2xl px-4 py-3 flex items-center gap-3.5 max-w-[calc(100vw-2rem)] transition-all duration-500">
+
+        <!-- Oynat / Duraklat Butonu -->
+        <button id="playPauseBtn" aria-label="Oynat veya Duraklat"
+            class="w-10 h-10 rounded-full border border-champagne/40 bg-night/50 flex items-center justify-center text-champagne hover:border-champagne hover:bg-champagne/15 transition-all shrink-0 active:scale-95">
+            <!-- Play Icon -->
+            <svg id="iconPlay" class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+            </svg>
+            <!-- Pause Icon -->
+            <svg id="iconPause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            </svg>
+        </button>
+
+        <!-- Parça Bilgisi ve Animasyonlu Ses Dalgası -->
+        <div class="min-w-0 flex-1 pr-1">
+            <div class="flex items-center gap-2">
+                <div id="waveIndicator" class="flex items-end gap-[2.5px] h-3 shrink-0" aria-hidden="true">
+                    <span class="wave-bar wave-1 w-[2px] h-full bg-blush rounded-full"></span>
+                    <span class="wave-bar wave-2 w-[2px] h-full bg-champagne rounded-full"></span>
+                    <span class="wave-bar wave-3 w-[2px] h-full bg-blush rounded-full"></span>
+                    <span class="wave-bar wave-4 w-[2px] h-full bg-champagne rounded-full"></span>
+                </div>
+                <p id="trackTitle" class="font-serif text-base sm:text-lg text-ivory leading-none truncate">
+                    Senden Daha Güzel
+                </p>
+            </div>
+            <p id="trackStatus" class="font-sans text-[10px] tracking-[0.14em] uppercase text-champagne/75 mt-1 truncate">
+                Akustik Arka Plan
+            </p>
+        </div>
+
+        <!-- Ses Seviyesi (Masaüstü & Tablet) -->
+        <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-champagne/15">
+            <svg class="w-3.5 h-3.5 text-champagne/75 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.65"
+                class="volume-slider w-16" aria-label="Ses seviyesi">
+        </div>
+
+        <!-- Cihazdan MP3 Seç Butonu -->
+        <div class="pl-2 border-l border-champagne/15">
+            <input id="mp3FileInput" type="file" accept="audio/*" class="hidden">
+            <button id="selectMp3Btn" title="Cihazdan MP3 veya ses dosyası seç"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-champagne/25 bg-night/40 text-[10px] uppercase tracking-[0.16em] text-ivory/80 hover:text-champagne hover:border-champagne/60 hover:bg-champagne/10 transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5 text-champagne" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span class="hidden xs:inline sm:inline">MP3 Seç</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- 4. "KÜÇÜK BİR NOT" MÜHÜRLÜ CAM KART MODALI                -->
+    <!-- ========================================================= -->
+    <div id="noteModal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-5 bg-night/75 backdrop-blur-md">
+        <div id="noteCard" class="glass-surface relative w-full max-w-lg rounded-3xl p-7 sm:p-10 text-center">
+            <!-- Kapat Butonu -->
+            <button id="closeNoteBtn" aria-label="Notu kapat"
+                class="absolute top-5 right-5 w-9 h-9 rounded-full border border-champagne/20 flex items-center justify-center text-ivory/60 hover:text-ivory hover:border-champagne/50 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <!-- Mühür İkonu -->
+            <div class="w-12 h-12 rounded-full mx-auto mb-5 border border-blush/40 bg-gradient-to-br from-blush/20 to-champagne/10 flex items-center justify-center shadow-[0_0_25px_rgba(234,176,184,0.2)]">
+                <svg class="w-5 h-5 text-blush" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <p class="font-sans text-[10px] uppercase tracking-[0.34em] text-champagne/80 mb-2">
+                Sana Özel
+            </p>
+            <h3 class="font-serif italic text-3xl text-ivory font-normal mb-5">
+                Küçük Bir Not
+            </h3>
+
+            <!-- Okuma Görünümü -->
+            <div id="noteReadView">
+                <p id="noteTextDisplay" class="font-serif italic text-xl sm:text-[1.35rem] text-ivory/90 leading-relaxed mb-7">
+                    Bazen kelimeler yetmez; bir bahçenin en nadir çiçeğine bakarken hissedilen o tarifsiz huzur gibi... Hayatıma kattığın her renk, her gülümseme için iyi ki varsın. Çiçekler içerisinde en güzeli hep sensin.
+                </p>
+                <div class="flex items-center justify-center gap-3">
+                    <button id="editNoteBtn"
+                        class="px-5 py-2.5 rounded-full border border-champagne/30 text-[11px] uppercase tracking-[0.2em] text-champagne hover:bg-champagne/10 transition-colors">
+                        Notu Özelleştir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Düzenleme Görünümü -->
+            <div id="noteEditView" class="hidden">
+                <textarea id="noteTextarea" rows="5"
+                    class="w-full rounded-2xl bg-night/70 border border-champagne/30 p-4 font-serif italic text-lg text-ivory focus:outline-none focus:border-champagne/70 resize-none mb-4"></textarea>
+                <div class="flex items-center justify-center gap-3">
+                    <button id="cancelEditBtn"
+                        class="px-5 py-2.5 rounded-full border border-ivory/20 text-[11px] uppercase tracking-[0.2em] text-ivory/70 hover:text-ivory transition-colors">
+                        Vazgeç
+                    </button>
+                    <button id="saveNoteBtn"
+                        class="px-6 py-2.5 rounded-full border border-champagne/60 bg-champagne/15 text-[11px] uppercase tracking-[0.2em] text-ivory hover:bg-champagne/25 transition-colors">
+                        Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Kutusu (Alert yerine) -->
+    <div id="toastBox"
+        class="fixed top-6 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-4 pointer-events-none glass-surface rounded-full px-5 py-2.5 text-xs tracking-wider text-ivory/90">
+        Bildirim
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: SES MOTORU + 60FPS BOTANİK CANVAS + ETKİLEŞİM -->
+    <!-- ========================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------------------------------------------------------
+             * 1. YARDIMCI BİLDİRİM (TOAST)
+             * --------------------------------------------------------- */
+            const toastBox = document.getElementById('toastBox');
+            let toastTimer = null;
+
+            function showToast(message) {
+                toastBox.textContent = message;
+                toastBox.classList.remove('opacity-0', '-translate-y-4');
+                toastBox.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.add('opacity-0', '-translate-y-4');
+                    toastBox.classList.remove('opacity-100', 'translate-y-0');
+                }, 3200);
+            }
+
+            /* ---------------------------------------------------------
+             * 2. ARKA PLAN MÜZİK MOTORU (HTML5 MP3 + SICAK WEB AUDIO)
+             *    Kesinlikle Spotify/YouTube yok.
+             *    Önce senden-daha-guzel.mp3 denenir; yoksa sıcak akustik
+             *    gitar arpeji + elektrik piyano + ambient pad çalar.
+             * --------------------------------------------------------- */
+            const bgAudio = document.getElementById('bgAudio');
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const iconPlay = document.getElementById('iconPlay');
+            const iconPause = document.getElementById('iconPause');
+            const waveIndicator = document.getElementById('waveIndicator');
+            const trackTitle = document.getElementById('trackTitle');
+            const trackStatus = document.getElementById('trackStatus');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const selectMp3Btn = document.getElementById('selectMp3Btn');
+            const mp3FileInput = document.getElementById('mp3FileInput');
+
+            let isPlaying = false;
+            let currentVolume = parseFloat(volumeSlider.value) || 0.65;
+            let audioMode = 'synth'; // 'mp3' veya 'synth'
+            let customMp3Loaded = false;
+
+            // Web Audio API Akustik Sentezleyici (Duman - Senden Daha Güzel armonik ruhu: Em - G - D - C)
+            let audioCtx = null;
+            let masterGain = null;
+            let reverbNode = null;
+            let delayNode = null;
+            let delayFeedback = null;
+            let synthTimer = null;
+            let stepIndex = 0;
+
+            // Akor yürüyüşü: Em9 -> Gmaj7 -> Dadd9 -> Cmaj7 (romantik akustik rock-balad hissi)
+            const CHORD_PROGRESSION = [
+                {
+                    name: 'Em9',
+                    bass: 82.41,                      // E2
+                    pad: [164.81, 196.00, 246.94, 293.66], // E3, G3, B3, D4
+                    arp: [164.81, 246.94, 329.63, 392.00, 329.63, 246.94, 293.66, 246.94]
+                },
+                {
+                    name: 'Gmaj7',
+                    bass: 98.00,                      // G2
+                    pad: [196.00, 246.94, 293.66, 369.99], // G3, B3, D4, F#4
+                    arp: [196.00, 293.66, 369.99, 493.88, 369.99, 293.66, 329.63, 293.66]
+                },
+                {
+                    name: 'Dadd9',
+                    bass: 73.42,                      // D2
+                    pad: [146.83, 220.00, 293.66, 329.63], // D3, A3, D4, E4
+                    arp: [146.83, 220.00, 293.66, 369.99, 329.63, 293.66, 220.00, 293.66]
+                },
+                {
+                    name: 'Cmaj7',
+                    bass: 65.41,                      // C2
+                    pad: [130.81, 196.00, 246.94, 329.63], // C3, G3, B3, E4
+                    arp: [130.81, 196.00, 246.94, 329.63, 392.00, 329.63, 246.94, 196.00]
+                }
+            ];
+
+            // Sıcak salon yankısı (Impulse Response) üretimi
+            function createWarmReverb(ctx, duration = 2.8, decay = 2.4) {
+                const sampleRate = ctx.sampleRate;
+                const length = sampleRate * duration;
+                const impulse = ctx.createBuffer(2, length, sampleRate);
+                for (let ch = 0; ch < 2; ch++) {
+                    const data = impulse.getChannelData(ch);
+                    for (let i = 0; i < length; i++) {
+                        const env = Math.pow(1 - i / length, decay);
+                        data[i] = (Math.random() * 2 - 1) * env * 0.45;
+                    }
+                }
+                const convolver = ctx.createConvolver();
+                convolver.buffer = impulse;
+                return convolver;
+            }
+
+            function initWebAudio() {
+                if (audioCtx) return;
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+                // Sıcak low-pass filtre (sert tizleri yumuşatır)
+                const masterFilter = audioCtx.createBiquadFilter();
+                masterFilter.type = 'lowpass';
+                masterFilter.frequency.setValueAtTime(3400, audioCtx.currentTime);
+
+                // Reverb & Stereo Delay
+                reverbNode = createWarmReverb(audioCtx, 3.0, 2.5);
+                const reverbGain = audioCtx.createGain();
+                reverbGain.gain.setValueAtTime(0.42, audioCtx.currentTime);
+
+                delayNode = audioCtx.createDelay(1.0);
+                delayNode.delayTime.setValueAtTime(0.36, audioCtx.currentTime);
+                delayFeedback = audioCtx.createGain();
+                delayFeedback.gain.setValueAtTime(0.28, audioCtx.currentTime);
+
+                const delayFilter = audioCtx.createBiquadFilter();
+                delayFilter.type = 'lowpass';
+                delayFilter.frequency.setValueAtTime(1600, audioCtx.currentTime);
+
+                delayNode.connect(delayFilter);
+                delayFilter.connect(delayFeedback);
+                delayFeedback.connect(delayNode);
+
+                // Yönlendirme
+                masterFilter.connect(masterGain);
+                reverbNode.connect(reverbGain);
+                reverbGain.connect(masterGain);
+                delayFilter.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+
+                audioCtx._masterFilter = masterFilter;
+            }
+
+            // Akustik / Clean Elektro Gitar Teli Sesi
+            function playGuitarPluck(freq, startTime, velocity = 0.22) {
+                if (!audioCtx) return;
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const gain = audioCtx.createGain();
+
+                // Sıcak tel harmonikleri
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, startTime);
+
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 2, startTime);
+                const osc2Gain = audioCtx.createGain();
+                osc2Gain.gain.setValueAtTime(0.18, startTime);
+
+                // Tel çekme filtresi (hızlı açılıp yumuşak kapanır)
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(freq * 5.2, startTime);
+                filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.4), startTime + 1.35);
+
+                gain.gain.setValueAtTime(0.0001, startTime);
+                gain.gain.linearRampToValueAtTime(velocity, startTime + 0.014);
+                gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 2.4);
+
+                osc1.connect(filter);
+                osc2.connect(osc2Gain);
+                osc2Gain.connect(filter);
+                filter.connect(gain);
+
+                gain.connect(audioCtx._masterFilter);
+                gain.connect(reverbNode);
+                gain.connect(delayNode);
+
+                osc1.start(startTime);
+                osc2.start(startTime);
+                osc1.stop(startTime + 2.5);
+                osc2.stop(startTime + 2.5);
+            }
+
+            // Sıcak Elektrikli Piyano & Ambient Pad Akoru
+            function playWarmChord(chord, startTime, duration = 3.2) {
+                if (!audioCtx) return;
+
+                // Yumuşak Bas
+                const bassOsc = audioCtx.createOscillator();
+                const bassGain = audioCtx.createGain();
+                bassOsc.type = 'sine';
+                bassOsc.frequency.setValueAtTime(chord.bass, startTime);
+                bassGain.gain.setValueAtTime(0.0001, startTime);
+                bassGain.gain.linearRampToValueAtTime(0.16, startTime + 0.18);
+                bassGain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+                bassOsc.connect(bassGain);
+                bassGain.connect(audioCtx._masterFilter);
+                bassOsc.start(startTime);
+                bassOsc.stop(startTime + duration + 0.1);
+
+                // Elektrikli Piyano + Pad Katmanı
+                chord.pad.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+                    // Hafif detune ile doğal koro sıcaklığı
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    osc.detune.setValueAtTime((idx - 1.5) * 3.5, startTime);
+
+                    const noteFilter = audioCtx.createBiquadFilter();
+                    noteFilter.type = 'lowpass';
+                    noteFilter.frequency.setValueAtTime(1100, startTime);
+
+                    g.gain.setValueAtTime(0.0001, startTime);
+                    g.gain.linearRampToValueAtTime(0.048, startTime + 0.45);
+                    g.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+                    osc.connect(noteFilter);
+                    noteFilter.connect(g);
+                    g.connect(audioCtx._masterFilter);
+                    g.connect(reverbNode);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + duration + 0.15);
+                });
+            }
+
+            function startSynthLoop() {
+                initWebAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                // Yumuşak fade-in
+                const now = audioCtx.currentTime;
+                masterGain.gain.cancelScheduledValues(now);
+                masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+                masterGain.gain.linearRampToValueAtTime(currentVolume * 0.75, now + 1.4);
+
+                if (synthTimer) clearInterval(synthTimer);
+
+                const stepMs = 390; // ~77 BPM romantik akış
+                const triggerStep = () => {
+                    if (!isPlaying || audioMode !== 'synth') return;
+                    const t = audioCtx.currentTime + 0.03;
+                    const chordIdx = Math.floor(stepIndex / 8) % CHORD_PROGRESSION.length;
+                    const arpIdx = stepIndex % 8;
+                    const chord = CHORD_PROGRESSION[chordIdx];
+
+                    if (arpIdx === 0) {
+                        playWarmChord(chord, t, 3.25);
+                    }
+                    const freq = chord.arp[arpIdx];
+                    const vel = arpIdx === 0 ? 0.21 : (arpIdx % 2 === 0 ? 0.16 : 0.13);
+                    playGuitarPluck(freq, t, vel);
+
+                    stepIndex = (stepIndex + 1) % (CHORD_PROGRESSION.length * 8);
+                };
+
+                triggerStep();
+                synthTimer = setInterval(triggerStep, stepMs);
+            }
+
+            function stopSynthLoop() {
+                if (synthTimer) {
+                    clearInterval(synthTimer);
+                    synthTimer = null;
+                }
+                if (audioCtx && masterGain) {
+                    const now = audioCtx.currentTime;
+                    masterGain.gain.cancelScheduledValues(now);
+                    masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+                    masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+                }
+            }
+
+            // HTML5 Audio fade-in yardımcısı
+            function fadeAudioElementIn(audioEl, targetVol, durationMs = 1300) {
+                audioEl.volume = 0;
+                const steps = 26;
+                const stepTime = durationMs / steps;
+                let count = 0;
+                const timer = setInterval(() => {
+                    count++;
+                    audioEl.volume = Math.min(targetVol, (count / steps) * targetVol);
+                    if (count >= steps) clearInterval(timer);
+                }, stepTime);
+            }
+
+            function updatePlayerUI() {
+                if (isPlaying) {
+                    iconPlay.classList.add('hidden');
+                    iconPause.classList.remove('hidden');
+                    waveIndicator.classList.add('playing');
+                } else {
+                    iconPlay.classList.remove('hidden');
+                    iconPause.classList.add('hidden');
+                    waveIndicator.classList.remove('playing');
+                }
+            }
+
+            // Başlatma: Önce yerel MP3'ü dene, yoksa akustik Web Audio'yu çal
+            async function startBackgroundMusic() {
+                isPlaying = true;
+                updatePlayerUI();
+
+                if (audioMode === 'mp3' || customMp3Loaded) {
+                    stopSynthLoop();
+                    try {
+                        bgAudio.volume = 0;
+                        await bgAudio.play();
+                        fadeAudioElementIn(bgAudio, currentVolume, 1200);
+                        return;
+                    } catch (err) {
+                        // MP3 çalamazsa sentezleyiciye dön
+                    }
+                }
+
+                // Aynı klasörde senden-daha-guzel.mp3 var mı test et
+                if (!customMp3Loaded) {
+                    try {
+                        bgAudio.volume = 0;
+                        await bgAudio.play();
+                        audioMode = 'mp3';
+                        trackTitle.textContent = 'Senden Daha Güzel';
+                        trackStatus.textContent = 'Orijinal MP3 Çalıyor';
+                        fadeAudioElementIn(bgAudio, currentVolume, 1400);
+                        return;
+                    } catch (err) {
+                        // Dosya bulunamadıysa sıcak akustik arka planı anında başlat
+                        audioMode = 'synth';
+                        trackTitle.textContent = 'Senden Daha Güzel';
+                        trackStatus.textContent = 'Akustik Arka Plan';
+                        startSynthLoop();
+                    }
+                }
+            }
+
+            function pauseBackgroundMusic() {
+                isPlaying = false;
+                updatePlayerUI();
+                if (audioMode === 'mp3') {
+                    bgAudio.pause();
+                } else {
+                    stopSynthLoop();
+                }
+            }
+
+            playPauseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isPlaying) {
+                    pauseBackgroundMusic();
+                } else {
+                    startBackgroundMusic();
+                }
+            });
+
+            volumeSlider.addEventListener('input', (e) => {
+                e.stopPropagation();
+                currentVolume = parseFloat(e.target.value);
+                if (audioMode === 'mp3') {
+                    bgAudio.volume = currentVolume;
+                } else if (audioCtx && masterGain && isPlaying) {
+                    masterGain.gain.setTargetAtTime(currentVolume * 0.75, audioCtx.currentTime, 0.08);
+                }
+            });
+
+            // Cihazdan MP3 / Ses Dosyası Seçme
+            selectMp3Btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mp3FileInput.click();
+            });
+
+            mp3FileInput.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                const objectUrl = URL.createObjectURL(file);
+                stopSynthLoop();
+                audioMode = 'mp3';
+                customMp3Loaded = true;
+
+                const cleanName = file.name.replace(/\.[^/.]+$/, '');
+                trackTitle.textContent = cleanName || 'Seçilen Parça';
+                trackStatus.textContent = 'MP3 Çalıyor';
+
+                bgAudio.src = objectUrl;
+                bgAudio.load();
+                try {
+                    isPlaying = true;
+                    updatePlayerUI();
+                    await bgAudio.play();
+                    fadeAudioElementIn(bgAudio, currentVolume, 1100);
+                    showToast('Seçtiğin müzik arka planda çalmaya başladı');
+                } catch (err) {
+                    showToast('Ses dosyası başlatılamadı, oynat butonuna dokun');
+                }
+            });
+
+            /* ---------------------------------------------------------
+             * 3. GİRİŞ PERDESİ VE ROMANTİK CÜMLE DÖNGÜSÜ
+             * --------------------------------------------------------- */
+            const introCurtain = document.getElementById('introCurtain');
+            const enterGardenBtn = document.getElementById('enterGardenBtn');
+
+            enterGardenBtn.addEventListener('click', () => {
+                introCurtain.classList.add('is-hidden');
+                document.body.classList.add('entered');
+                startBackgroundMusic();
+                // Girişte hafif karşılama çiçek yağmuru
+                setTimeout(() => triggerPetalShower(14, 3), 650);
+            });
+
+            const QUOTES = [
+                '“Dünyanın bütün bahçeleri bir araya gelse, tek bir gülüşün kadar güzel açamaz.”',
+                '“Ekrana her dokunduğunda yeni bir çiçek açsın, ama hiçbiri senin kadar özel olmasın.”',
+                '“Kimseyi görmedim ben senden daha güzel...”',
+                '“En sade anlarda bile etrafına yaydığın o sessiz zarafet, baharın ta kendisi.”',
+                '“Tüm renkler, tüm kokular bir yana; sen bu bahçenin en eşsiz mucizesisin.”'
+            ];
+            const rotatingQuote = document.getElementById('rotatingQuote');
+            let quoteIdx = 0;
+
+            setInterval(() => {
+                if (!document.body.classList.contains('entered')) return;
+                rotatingQuote.classList.add('is-fading');
+                setTimeout(() => {
+                    quoteIdx = (quoteIdx + 1) % QUOTES.length;
+                    rotatingQuote.textContent = QUOTES[quoteIdx];
+                    rotatingQuote.classList.remove('is-fading');
+                }, 650);
+            }, 6400);
+
+            /* ---------------------------------------------------------
+             * 4. "KÜÇÜK BİR NOT" MODALI (ÖZELLEŞTİRİLEBİLİR)
+             * --------------------------------------------------------- */
+            const noteModal = document.getElementById('noteModal');
+            const openNoteBtn = document.getElementById('openNoteBtn');
+            const closeNoteBtn = document.getElementById('closeNoteBtn');
+            const noteReadView = document.getElementById('noteReadView');
+            const noteEditView = document.getElementById('noteEditView');
+            const noteTextDisplay = document.getElementById('noteTextDisplay');
+            const noteTextarea = document.getElementById('noteTextarea');
+            const editNoteBtn = document.getElementById('editNoteBtn');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const saveNoteBtn = document.getElementById('saveNoteBtn');
+
+            // Kayıtlı not varsa yükle
+            try {
+                const saved = localStorage.getItem('garden_custom_note');
+                if (saved) noteTextDisplay.textContent = saved;
+            } catch (_) {}
+
+            openNoteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                noteModal.classList.remove('modal-hidden');
+            });
+
+            function closeNoteModal() {
+                noteModal.classList.add('modal-hidden');
+                noteEditView.classList.add('hidden');
+                noteReadView.classList.remove('hidden');
+            }
+
+            closeNoteBtn.addEventListener('click', closeNoteModal);
+            noteModal.addEventListener('click', (e) => {
+                if (e.target === noteModal) closeNoteModal();
+            });
+
+            editNoteBtn.addEventListener('click', () => {
+                noteTextarea.value = noteTextDisplay.textContent.trim();
+                noteReadView.classList.add('hidden');
+                noteEditView.classList.remove('hidden');
+                noteTextarea.focus();
+            });
+
+            cancelEditBtn.addEventListener('click', () => {
+                noteEditView.classList.add('hidden');
+                noteReadView.classList.remove('hidden');
+            });
+
+            saveNoteBtn.addEventListener('click', () => {
+                const val = noteTextarea.value.trim();
+                if (val) {
+                    noteTextDisplay.textContent = val;
+                    try { localStorage.setItem('garden_custom_note', val); } catch (_) {}
+                    showToast('Notun kaydedildi');
+                }
+                noteEditView.classList.add('hidden');
+                noteReadView.classList.remove('hidden');
+            });
+
+            /* ---------------------------------------------------------
+             * 5. 60FPS ETKİLEŞİMLİ BOTANİK CANVAS
+             *    - Alt kenar ve köşelerden yükselen sallanan çiçekler
+             *    - Parallax gül yaprakları ve altın polen/ateş böcekleri
+             *    - Tıklama/dokunma ile tek tek yaprakları açılan çiçekler
+             * --------------------------------------------------------- */
+            const canvas = document.getElementById('gardenCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let W = window.innerWidth;
+            let H = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const mouse = { x: W / 2, y: H / 2, tx: 0, ty: 0 };
+
+            const gardenStems = [];
+            const floatingPetals = [];
+            const fireflies = [];
+            const interactiveBlooms = [];
+            const sparkles = [];
+
+            const FLOWER_PALETTES = [
+                { outer: '#d98a96', inner: '#f4c6cd', core: '#e2c799' }, // Gül Kurusu
+                { outer: '#e2b687', inner: '#f7e1c4', core: '#d49a6a' }, // Şampanya Altını
+                { outer: '#e8d9cf', inner: '#faf6f1', core: '#e2c799' }, // Kırık Beyaz Papatya
+                { outer: '#c46b7d', inner: '#eab0b8', core: '#f2d8a7' }, // Bordo-Pudra Şakayık
+            ];
+
+            function resizeCanvas() {
+                W = window.innerWidth;
+                H = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = W * dpr;
+                canvas.height = H * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                buildBottomGarden();
+            }
+
+            // Alt kenar ve köşelerden yükselen çok katmanlı botanik bahçe
+            function buildBottomGarden() {
+                gardenStems.length = 0;
+                const count = W < 640 ? 14 : 24;
+                for (let i = 0; i < count; i++) {
+                    const ratio = i / (count - 1);
+                    // Kenarlarda daha yüksek, ortada tipografiye yer açan zarif kavis
+                    const edgeWeight = Math.abs(ratio - 0.5) * 2; // 0 ortada, 1 kenarda
+                    const baseX = ratio * W + (Math.random() - 0.5) * 32;
+                    const stemH = (H * 0.14) + edgeWeight * (H * 0.24) + Math.random() * (H * 0.09);
+                    const types = ['rose', 'peony', 'daisy'];
+                    gardenStems.push({
+                        x: baseX,
+                        height: stemH,
+                        curve: (ratio < 0.5 ? 1 : -1) * (15 + Math.random() * 28),
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.45 + Math.random() * 0.45,
+                        size: (W < 640 ? 15 : 21) + Math.random() * 14,
+                        type: types[i % types.length],
+                        palette: FLOWER_PALETTES[i % FLOWER_PALETTES.length],
+                        leafCount: 2 + Math.floor(Math.random() * 2),
+                        depth: 0.4 + Math.random() * 0.6
+                    });
+                }
+            }
+
+            function initAmbientParticles() {
+                floatingPetals.length = 0;
+                fireflies.length = 0;
+
+                const petalCount = W < 640 ? 18 : 30;
+                for (let i = 0; i < petalCount; i++) {
+                    floatingPetals.push(createPetal(true));
+                }
+
+                const fireflyCount = W < 640 ? 22 : 38;
+                for (let i = 0; i < fireflyCount; i++) {
+                    fireflies.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        r: 1 + Math.random() * 2.1,
+                        vx: (Math.random() - 0.5) * 0.28,
+                        vy: -0.12 - Math.random() * 0.25,
+                        phase: Math.random() * Math.PI * 2,
+                        depth: 0.3 + Math.random() * 0.7
+                    });
+                }
+            }
+
+            function createPetal(randomY = false, burst = false) {
+                return {
+                    x: Math.random() * W,
+                    y: randomY ? Math.random() * H : -20 - Math.random() * 80,
+                    vx: (Math.random() - 0.35) * (burst ? 1.8 : 0.7),
+                    vy: (burst ? 1.4 : 0.55) + Math.random() * 0.9,
+                    size: 5 + Math.random() * 7,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.03,
+                    sway: Math.random() * Math.PI * 2,
+                    color: Math.random() > 0.35 ? 'rgba(234, 176, 184, 0.55)' : 'rgba(226, 199, 153, 0.42)',
+                    depth: 0.35 + Math.random() * 0.65,
+                    temporary: burst
+                };
+            }
+
+            // Detaylı çiçek çizim fonksiyonları (Gül, Şakayık, Papatya, Yıldız Çiçeği)
+            function drawDetailedFlower(x, y, size, type, palette, bloomProgress = 1, alpha = 1) {
+                if (bloomProgress <= 0.01) return;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.globalAlpha = alpha;
+
+                if (type === 'rose') {
+                    // Çok katmanlı gül
+                    const layers = [
+                        { count: 7, r: size * 0.95, color: palette.outer, offset: 0 },
+                        { count: 6, r: size * 0.68, color: palette.inner, offset: 0.45 },
+                        { count: 5, r: size * 0.42, color: '#faf6f1', offset: 0.9 }
+                    ];
+                    layers.forEach((layer, lIdx) => {
+                        const layerProg = Math.max(0, Math.min(1, (bloomProgress - lIdx * 0.14) / 0.72));
+                        if (layerProg <= 0) return;
+                        for (let i = 0; i < layer.count; i++) {
+                            const angle = (i / layer.count) * Math.PI * 2 + layer.offset;
+                            ctx.save();
+                            ctx.rotate(angle);
+                            ctx.scale(layerProg, layerProg);
+                            ctx.beginPath();
+                            ctx.moveTo(0, 0);
+                            ctx.bezierCurveTo(
+                                -layer.r * 0.55, -layer.r * 0.45,
+                                -layer.r * 0.45, -layer.r * 1.15,
+                                0, -layer.r
+                            );
+                            ctx.bezierCurveTo(
+                                layer.r * 0.45, -layer.r * 1.15,
+                                layer.r * 0.55, -layer.r * 0.45,
+                                0, 0
+                            );
+                            ctx.fillStyle = layer.color;
+                            ctx.globalAlpha = alpha * (lIdx === 2 ? 0.55 : 0.78);
+                            ctx.fill();
+                            ctx.strokeStyle = 'rgba(250, 246, 241, 0.25)';
+                            ctx.lineWidth = 0.6;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    });
+                } else if (type === 'peony') {
+                    // Katmerli şakayık
+                    const petals = 12;
+                    for (let i = 0; i < petals; i++) {
+                        const pProg = Math.max(0, Math.min(1, (bloomProgress - (i / petals) * 0.25) / 0.75));
+                        if (pProg <= 0) continue;
+                        const angle = (i / petals) * Math.PI * 2;
+                        const r = size * (i % 2 === 0 ? 1.0 : 0.78) * pProg;
+                        ctx.save();
+                        ctx.rotate(angle);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -r * 0.55, r * 0.42, r * 0.58, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = i % 2 === 0 ? palette.outer : palette.inner;
+                        ctx.globalAlpha = alpha * 0.72;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                } else {
+                    // Zarif papatya / yıldız çiçeği
+                    const petals = type === 'star' ? 8 : 10;
+                    for (let i = 0; i < petals; i++) {
+                        const pProg = Math.max(0, Math.min(1, (bloomProgress - (i / petals) * 0.22) / 0.78));
+                        if (pProg <= 0) continue;
+                        const angle = (i / petals) * Math.PI * 2;
+                        const r = size * 1.05 * pProg;
+                        ctx.save();
+                        ctx.rotate(angle);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -r * 0.58, r * 0.22, r * 0.52, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = i % 2 === 0 ? palette.inner : palette.outer;
+                        ctx.globalAlpha = alpha * 0.82;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                // Altın Çiçek Özü
+                const coreR = size * 0.22 * bloomProgress;
+                const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR * 1.4);
+                grad.addColorStop(0, '#faf6f1');
+                grad.addColorStop(0.5, palette.core);
+                grad.addColorStop(1, 'rgba(226, 199, 153, 0)');
+                ctx.beginPath();
+                ctx.arc(0, 0, coreR * 1.4, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.globalAlpha = alpha;
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // Yaprak çizimi
+            function drawLeaf(x, y, angle, len) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(len * 0.45, -len * 0.32, len, 0);
+                ctx.quadraticCurveTo(len * 0.45, len * 0.32, 0, 0);
+                ctx.fillStyle = 'rgba(34, 62, 49, 0.78)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(226, 199, 153, 0.18)';
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Tıklanan noktada yeni çiçek açtırma
+            function spawnBloomAt(x, y) {
+                const types = ['rose', 'peony', 'star'];
+                const palette = FLOWER_PALETTES[Math.floor(Math.random() * FLOWER_PALETTES.length)];
+                interactiveBlooms.push({
+                    x,
+                    y,
+                    size: 18 + Math.random() * 18,
+                    type: types[Math.floor(Math.random() * types.length)],
+                    palette,
+                    progress: 0,
+                    life: 1,
+                    rot: Math.random() * Math.PI * 2
+                });
+
+                // Altın ışıltı parçacıkları
+                for (let i = 0; i < 14; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.6 + Math.random() * 2.1;
+                    sparkles.push({
+                        x,
+                        y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 0.3,
+                        r: 1 + Math.random() * 2.2,
+                        life: 1,
+                        color: i % 2 === 0 ? '#e2c799' : '#eab0b8'
+                    });
+                }
+
+                // Performans için en fazla 32 etkileşimli çiçek tut
+                if (interactiveBlooms.length > 32) {
+                    interactiveBlooms.shift();
+                }
+            }
+
+            // "Çiçek Yağmuru" tetikleyicisi
+            function triggerPetalShower(petalAmount = 32, bloomAmount = 5) {
+                for (let i = 0; i < petalAmount; i++) {
+                    floatingPetals.push(createPetal(false, true));
+                }
+                for (let i = 0; i < bloomAmount; i++) {
+                    setTimeout(() => {
+                        const bx = W * (0.15 + Math.random() * 0.7);
+                        const by = H * (0.18 + Math.random() * 0.62);
+                        spawnBloomAt(bx, by);
+                    }, i * 210);
+                }
+            }
+
+            document.getElementById('petalShowerBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerPetalShower(36, 6);
+            });
+
+            // Fare & Dokunma Etkileşimi
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            canvas.addEventListener('click', (e) => {
+                if (!document.body.classList.contains('entered')) return;
+                spawnBloomAt(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (!document.body.classList.contains('entered')) return;
+                if (e.touches && e.touches[0]) {
+                    spawnBloomAt(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            // Ana 60fps Animasyon Döngüsü
+            function animate(time) {
+                const t = time * 0.001;
+                ctx.clearRect(0, 0, W, H);
+
+                // Yumuşak parallax hedefi
+                const targetTx = (mouse.x / W - 0.5) * 26;
+                const targetTy = (mouse.y / H - 0.5) * 18;
+                mouse.tx += (targetTx - mouse.tx) * 0.04;
+                mouse.ty += (targetTy - mouse.ty) * 0.04;
+
+                // 1. Altın Polen & Ateş Böcekleri
+                for (let i = 0; i < fireflies.length; i++) {
+                    const f = fireflies[i];
+                    f.x += f.vx + Math.sin(t * 0.7 + f.phase) * 0.18;
+                    f.y += f.vy;
+                    if (f.y < -10) { f.y = H + 10; f.x = Math.random() * W; }
+                    if (f.x < -10) f.x = W + 10;
+                    if (f.x > W + 10) f.x = -10;
+
+                    const px = f.x + mouse.tx * f.depth;
+                    const py = f.y + mouse.ty * f.depth;
+                    const glow = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.1 + f.phase));
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(226, 199, 153, ${glow})`;
+                    ctx.shadowColor = 'rgba(226, 199, 153, 0.8)';
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                // 2. Alt Kenardan Yükselen Rüzgârda Sallanan Çiçekler
+                for (let i = 0; i < gardenStems.length; i++) {
+                    const s = gardenStems[i];
+                    const sway = Math.sin(t * s.speed + s.phase) * 16;
+                    const baseX = s.x + mouse.tx * s.depth * 0.45;
+                    const baseY = H + 12;
+                    const tipX = baseX + s.curve + sway;
+                    const tipY = H - s.height + mouse.ty * s.depth * 0.25;
+                    const ctrlX = baseX + s.curve * 0.45 + sway * 0.4;
+                    const ctrlY = H - s.height * 0.55;
+
+                    // Sap
+                    ctx.beginPath();
+                    ctx.moveTo(baseX, baseY);
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+                    ctx.strokeStyle = 'rgba(46, 82, 66, 0.75)';
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+
+                    // Sap üzerindeki yapraklar
+                    for (let l = 1; l <= s.leafCount; l++) {
+                        const u = l / (s.leafCount + 1);
+                        const lx = (1 - u) * (1 - u) * baseX + 2 * (1 - u) * u * ctrlX + u * u * tipX;
+                        const ly = (1 - u) * (1 - u) * baseY + 2 * (1 - u) * u * ctrlY + u * u * tipY;
+                        const side = l % 2 === 0 ? 1 : -1;
+                        drawLeaf(lx, ly, side * (0.65 + sway * 0.008) - Math.PI / 2, s.size * 1.15);
+                    }
+
+                    // Çiçek başı
+                    drawDetailedFlower(tipX, tipY, s.size, s.type, s.palette, 1, 0.92);
+                }
+
+                // 3. Etkileşimli Açılan Çiçekler
+                for (let i = interactiveBlooms.length - 1; i >= 0; i--) {
+                    const b = interactiveBlooms[i];
+                    if (b.progress < 1) {
+                        b.progress = Math.min(1, b.progress + 0.028);
+                    }
+                    b.life -= 0.0014;
+                    if (b.life <= 0) {
+                        interactiveBlooms.splice(i, 1);
+                        continue;
+                    }
+                    const ease = 1 - Math.pow(1 - b.progress, 3);
+                    const alpha = Math.min(1, b.life * 2.2);
+                    ctx.save();
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(b.rot + Math.sin(t + i) * 0.04);
+                    drawDetailedFlower(0, 0, b.size, b.type, b.palette, ease, alpha);
+                    ctx.restore();
+                }
+
+                // 4. Işıltı Parçacıkları
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const sp = sparkles[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vx *= 0.97;
+                    sp.vy *= 0.97;
+                    sp.life -= 0.022;
+                    if (sp.life <= 0) {
+                        sparkles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+                    ctx.fillStyle = sp.color;
+                    ctx.globalAlpha = sp.life;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 5. Süzülen Gül Yaprakları
+                for (let i = floatingPetals.length - 1; i >= 0; i--) {
+                    const p = floatingPetals[i];
+                    p.sway += 0.018;
+                    p.x += p.vx + Math.sin(p.sway) * 0.45;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+
+                    if (p.y > H + 30) {
+                        if (p.temporary) {
+                            floatingPetals.splice(i, 1);
+                            continue;
+                        } else {
+                            p.y = -20;
+                            p.x = Math.random() * W;
+                        }
+                    }
+
+                    const px = p.x + mouse.tx * p.depth;
+                    const py = p.y + mouse.ty * p.depth;
+
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(p.rot);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.size);
+                    ctx.bezierCurveTo(p.size, -p.size * 0.5, p.size * 0.8, p.size, 0, p.size * 0.8);
+                    ctx.bezierCurveTo(-p.size * 0.8, p.size, -p.size, -p.size * 0.5, 0, -p.size);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            window.onload = function () {
+                resizeCanvas();
+                initAmbientParticles();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
